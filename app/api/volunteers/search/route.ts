@@ -8,8 +8,11 @@ const querySchema = z.object({ q: z.string().max(100).default("") });
 
 export async function GET(request: Request) {
   const ip = getClientIp(request);
-  if (isRateLimited(`search:${ip}`, 30, 60_000)) {
-    return NextResponse.json({ error: "Muitas buscas. Tente novamente em um minuto." }, { status: 429 });
+  // No evento, centenas de celulares saem pelo mesmo IP (Wi-Fi do local, CGNAT
+  // das operadoras), e cada letra digitada é uma busca. O limite por IP só
+  // segura abuso grosseiro; a proteção de verdade é o bloqueio por voluntário no login.
+  if (isRateLimited(`search:${ip}`, 600, 60_000)) {
+    return NextResponse.json({ error: "Muita gente entrando agora. Espere alguns segundos e tente de novo." }, { status: 429 });
   }
 
   const url = new URL(request.url);

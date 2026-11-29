@@ -355,3 +355,31 @@ Fora do login, todo campo de escolher voluntário mostra a lista completa, filtr
 - Login: a credencial passa a ser os 4 últimos dígitos do CPF + a data de nascimento completa (DDMMAAAA), digitada como DD/MM/AAAA com máscara automática e exemplo "Ex.: 25/12/2000". O servidor só aceita datas reais (dia e mês válidos, ano a partir de 1900, não futura). Isso aumenta o espaço de combinações de 366 para cerca de 366 x 60 datas plausíveis.
 - Sem migração: a coluna `birth_dm` continua com DDMM; só o `pin_hash` muda. A semente fictícia ganhou anos de 1990 a 2008 (fórmula estável por índice em `scripts/seed-demo.ts`), e `LOGINS_DE_TESTE.md` mostra as datas completas.
 - Elogios: os textos "Enviado"/"Não enviado" saíram da tela. O estado aparece por preenchimento e borda forte, e continua anunciado ao leitor de tela por `aria-pressed` e `aria-label`. Botões e cards ganharam mais espaçamento interno.
+
+## 29c. Limite por IP no login e na busca
+
+No evento, centenas de celulares saem pelo mesmo IP (Wi-Fi do local, CGNAT
+das operadoras). Os limites por IP ficaram altos (busca: 600/min; login:
+300 a cada 15 min) e só seguram abuso em massa. Por pessoa valem o limite
+por IP + voluntário (10 a cada 15 min) e o bloqueio de 5 erros por
+voluntário. A tela de entrada avisa quando o limite é atingido, em vez de
+mostrar a lista vazia.
+
+## 29d. QR sem internet
+
+Se a atualização do QR falhar por falta de rede, o último QR continua na
+tela enquanto o QG ainda aceita (janela atual + anterior, até 30 s depois
+de vencer), com aviso e contagem. A tela fica acesa (Wake Lock) enquanto o
+QR está aberto.
+
+## 29e. Balcão de rádios
+
+Pensado para fila: número do rádio em grade (um toque) em vez de lista
+suspensa; devolução em 3 toques (rádio, bateria, confirmar), com estado
+"Funcionando" já marcado e "Outra pessoa trouxe?" escondido até ser
+preciso; confirmação em tela cheia que fecha sozinha em 2,6 s, com
+vibração; botão desativado enquanto grava (sem registro duplo); botão
+"Receber" direto no painel; filtros Todos, Fora, Livres e Parados.
+Bateria aparece como Cheia, Metade e Vazia (os valores gravados seguem
+carregado, parcial e descarregado). A assinatura não se apaga mais quando
+a barra do navegador some ao rolar.

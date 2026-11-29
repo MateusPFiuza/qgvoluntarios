@@ -23,29 +23,45 @@ export function VolunteerLoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // "idle": nada digitado; "buscando"; "pronto": resposta chegou; "erro": rede ou limite.
+  const [searchState, setSearchState] = useState<"idle" | "buscando" | "pronto" | "erro">("idle");
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const cpfRef = useRef<HTMLInputElement>(null);
+  const birthRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    if (!shouldShowResults(query)) {
+    if (!shouldShowResults(query) || selected) {
       setResults([]);
+      setSearchState("idle");
       return;
     }
 
+    setSearchState("buscando");
     debounceRef.current = setTimeout(async () => {
       try {
         const res = await fetch(`/api/volunteers/search?q=${encodeURIComponent(query)}`);
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error ?? "Não foi possível buscar agora. Tente de novo.");
         setResults(data.results ?? []);
-      } catch {
+        setSearchState("pronto");
+        setSearchError(null);
+      } catch (e) {
         setResults([]);
+        setSearchState("erro");
+        setSearchError(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Sem internet. Verifique a conexão e tente de novo.");
       }
-    }, 200);
+    }, 250);
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [query]);
+  }, [query, selected]);
+
+  useEffect(() => {
+    if (selected) cpfRef.current?.focus();
+  }, [selected]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -95,11 +111,26 @@ export function VolunteerLoginForm() {
             setSelected(null);
           }}
           placeholder={`Digite ${MIN_QUERY_LENGTH}+ letras...`}
-          className="tap-target mt-1 w-full rounded border border-nave-gold-dim bg-nave-panel px-3 py-3 text-base text-nave-text outline-none focus-visible:border-nave-gold"
+          className="tap-target mt-1 w-full rounded border border-nave-gold-dim bg-nave-panel px-3 py-3 text-base text-nave-text outline-none placeholder:text-nave-text-secondary focus-visible:border-nave-gold focus-visible:ring-2 focus-visible:ring-nave-gold/50"
         />
         {query.length > 0 && !shouldShowResults(query) && (
           <p className="mt-1 text-xs text-nave-text-secondary">
             Digite pelo menos {MIN_QUERY_LENGTH} letras para ver a lista.
+          </p>
+        )}
+        {!selected && searchState === "buscando" && results.length === 0 && (
+          <p className="mt-2 text-sm text-nave-text-secondary" aria-live="polite">
+            Procurando…
+          </p>
+        )}
+        {!selected && searchState === "pronto" && results.length === 0 && (
+          <p className="mt-2 rounded border border-nave-gold-dim px-3 py-2 text-sm" aria-live="polite">
+            Nenhum nome encontrado. Tente só o primeiro nome ou o sobrenome. Se não aparecer, procure o QG dos Voluntários.
+          </p>
+        )}
+        {!selected && searchState === "erro" && (
+          <p role="alert" className="mt-2 rounded border border-nave-danger px-3 py-2 text-sm text-nave-danger">
+            {searchError}
           </p>
         )}
         {results.length > 0 && !selected && (
@@ -137,12 +168,17 @@ export function VolunteerLoginForm() {
             </label>
             <input
               id="cpf"
+              ref={cpfRef}
               type="text"
               inputMode="numeric"
               maxLength={4}
               value={cpfLast4}
-              onChange={(e) => setCpfLast4(e.target.value.replace(/\D/g, "").slice(0, 4))}
-              className="tap-target mt-1 w-full rounded border border-nave-gold-dim bg-nave-panel px-3 py-3 text-base font-mono text-nave-text outline-none focus-visible:border-nave-gold"
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, "").slice(0, 4);
+                setCpfLast4(v);
+                if (v.length === 4) birthRef.current?.focus();
+              }}
+              className="tap-target mt-1 w-full rounded border border-nave-gold-dim bg-nave-panel px-3 py-3 text-base font-mono text-nave-text outline-none placeholder:text-nave-text-secondary focus-visible:border-nave-gold focus-visible:ring-2 focus-visible:ring-nave-gold/50"
             />
           </div>
           <div>
@@ -151,6 +187,7 @@ export function VolunteerLoginForm() {
             </label>
             <input
               id="nasc"
+              ref={birthRef}
               type="text"
               inputMode="numeric"
               autoComplete="bday"
@@ -158,7 +195,7 @@ export function VolunteerLoginForm() {
               placeholder="Ex.: 25/12/2000"
               value={birthDate}
               onChange={(e) => setBirthDate(maskBirthDate(e.target.value))}
-              className="tap-target mt-1 w-full rounded border border-nave-gold-dim bg-nave-panel px-3 py-3 text-base font-mono text-nave-text outline-none focus-visible:border-nave-gold"
+              className="tap-target mt-1 w-full rounded border border-nave-gold-dim bg-nave-panel px-3 py-3 text-base font-mono text-nave-text outline-none placeholder:text-nave-text-secondary focus-visible:border-nave-gold focus-visible:ring-2 focus-visible:ring-nave-gold/50"
             />
           </div>
         </>
@@ -173,7 +210,7 @@ export function VolunteerLoginForm() {
       <button
         type="submit"
         disabled={!selected || cpfLast4.length < 4 || birthDigits.length < 8 || loading}
-        className="tap-target rounded bg-nave-gold px-4 py-3 text-base font-semibold text-nave-bg disabled:opacity-40"
+        className="tap-target rounded-lg bg-nave-gold px-4 py-3 text-base font-semibold text-nave-bg disabled:bg-nave-bezel disabled:text-nave-text-secondary"
       >
         {loading ? "Entrando..." : "Entrar"}
       </button>

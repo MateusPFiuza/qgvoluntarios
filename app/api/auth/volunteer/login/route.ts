@@ -25,9 +25,12 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  if (isRateLimited(`login:ip:${ip}`, 20, 15 * 60_000)) {
+  // IP compartilhado no evento (Wi-Fi do local, CGNAT): o teto por IP é alto e
+  // só segura abuso em massa. Por pessoa, vale o limite por IP + voluntário e o
+  // bloqueio de 5 erros por voluntário logo abaixo.
+  if (isRateLimited(`login:ip:${ip}`, 300, 15 * 60_000)) {
     return NextResponse.json(
-      { error: "Muitas tentativas deste endereço. Procure o QG dos Voluntários." },
+      { error: "Muita gente entrando agora. Espere um minuto e tente de novo." },
       { status: 429 },
     );
   }
@@ -39,6 +42,12 @@ export async function POST(request: Request) {
   }
 
   const { volunteerId, cpfLast4: rawCpf, birthDate: rawBirth } = parsed.data;
+  if (isRateLimited(`login:ipvol:${ip}:${volunteerId}`, 10, 15 * 60_000)) {
+    return NextResponse.json(
+      { error: "Muitas tentativas para este nome. Procure o QG dos Voluntários." },
+      { status: 429 },
+    );
+  }
   const ipHash = hashIp(ip);
 
   const volunteer = await getVolunteerById(volunteerId);
