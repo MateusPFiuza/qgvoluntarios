@@ -19,7 +19,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={fontVariablesClassName}>
+    <html lang="pt-BR" className={fontVariablesClassName} suppressHydrationWarning>
+      <head>
+        {/* Aplica o Modo simples antes da pintura para não piscar animação. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("qg26:modo-simples")==="1")document.documentElement.dataset.simples="1"}catch(e){}` }} />
+      </head>
       <body className="relative min-h-screen bg-nave-bg text-nave-text">
         <Starfield />
         <BootSequence />

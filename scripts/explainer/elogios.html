@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Sansgeo; src: url("../../public/fonts/Sansgeo.otf"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0b0806; color: #f3e6cc;
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  .stage { position: absolute; inset: 0; }
+  .bg { position: absolute; inset: 0;
+    background: radial-gradient(70% 80% at 85% 10%, rgba(229,103,47,.22), transparent 60%),
+                radial-gradient(60% 70% at 10% 95%, rgba(232,184,90,.14), transparent 60%); }
+  .star { position: absolute; width: 3px; height: 3px; background: #e8b85a; }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; opacity: 0; }
+  .display { font-family: Sansgeo, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #b89a63; font-size: 22px; }
+  h1 { font-size: 92px; color: #e8b85a; }
+  h2 { font-size: 64px; color: #e8b85a; }
+  p.big { font-size: 40px; text-align: center; max-width: 1000px; line-height: 1.3; }
+  .stripes { display: flex; flex-direction: column; gap: 5px; width: 260px; }
+  .stripes span { display: block; height: 8px; clip-path: polygon(10px 0,100% 0,100% 100%,0 100%); transform-origin: left; }
+  .ring { width: 220px; height: 220px; border-radius: 50%; border: 5px solid #e8b85a; display: flex; align-items: center; justify-content: center; color: #e8b85a;
+    background: rgba(232,184,90,.08); box-shadow: 0 0 60px rgba(232,184,90,.35); }
+  .card { width: 760px; padding: 30px 34px; border: 2px solid #3a2c1d; border-radius: 22px; background: #15100b; }
+  .card .name { font-size: 34px; font-weight: 600; }
+  .card .team { font-size: 24px; color: #b89a63; margin-bottom: 22px; }
+  .btns { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+  .btn { position: relative; height: 150px; border: 3px solid #8a7245; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 26px; font-weight: 600; color: #f3e6cc; }
+  .btn.on { background: #e8b85a; border-color: #e8b85a; color: #0b0806; box-shadow: 0 0 0 5px rgba(232,184,90,.35); }
+  .spark { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #e8b85a; opacity: 0; }
+  .finger { position: absolute; left: 0; top: 0; width: 70px; height: 70px; border-radius: 50%; border: 4px solid #f3e6cc; background: rgba(243,230,204,.15); opacity: 0; }
+  .rules { display: flex; flex-direction: column; gap: 20px; font-size: 36px; }
+  .rules div { display: flex; align-items: center; gap: 22px; opacity: 0; }
+  .rules svg { color: #e8b85a; flex: none; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 6px; background: #e8b85a; }
+  .tag { position: absolute; top: 28px; left: 36px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg"></div>
+  <div id="stars"></div>
+  <img class="tag" id="logo-small" src="../../public/brand/g26-escuro.webp" style="height:46px;opacity:0" alt="" />
+
+  <!-- 1. Abertura -->
+  <section class="scene" id="s-intro">
+    <img id="logo" src="../../public/brand/geracao-atomika-26-escuro.webp" style="height:120px" alt="" />
+    <div class="stripes" id="stripes"><span style="background:#e8b85a"></span><span style="background:#e5672f"></span><span style="background:#c8232c"></span></div>
+    <h1 class="display" id="intro-title">Elogios G'26</h1>
+    <p class="big" id="intro-sub">Reconheça quem serve com você</p>
+  </section>
+
+  <!-- 2 a 4. Características -->
+  <section class="scene" id="s-t0"><div class="mono">1 de 3</div><div class="ring" id="r0"></div><h2 class="display">Feliz</h2><p class="big">Sorriso no rosto, boa vontade, alegria de servir</p></section>
+  <section class="scene" id="s-t1"><div class="mono">2 de 3</div><div class="ring" id="r1"></div><h2 class="display">Facilitador</h2><p class="big">Faz o que precisa ser feito, pensa fora da caixa, proativo</p></section>
+  <section class="scene" id="s-t2"><div class="mono">3 de 3</div><div class="ring" id="r2"></div><h2 class="display">Por inteiro</h2><p class="big">Está dando o seu melhor</p></section>
+
+  <!-- 5. Como usar -->
+  <section class="scene" id="s-how">
+    <div class="mono">Como funciona</div>
+    <div class="card" id="card">
+      <div class="name">Ana Beatriz Souza</div>
+      <div class="team">Equipe Acolhida</div>
+      <div class="btns" id="btns"></div>
+    </div>
+    <p class="big" id="how-text" style="font-size:34px">Toque no ícone para acender. Toque de novo para retirar.</p>
+    <div class="finger" id="finger"></div>
+  </section>
+
+  <!-- 6. Regras -->
+  <section class="scene" id="s-rules">
+    <h2 class="display" style="font-size:56px">Fique tranquilo</h2>
+    <div class="rules" id="rules">
+      <div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>É anônimo. Ninguém vê quem elogiou.</div>
+      <div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>Um elogio por característica, por pessoa.</div>
+      <div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Vale para cada janela aberta pelo QG.</div>
+    </div>
+  </section>
+
+  <!-- 7. Encerramento -->
+  <section class="scene" id="s-outro">
+    <h1 class="display" id="outro-title" style="font-size:80px">Agora é com você</h1>
+    <p class="big" style="color:#b89a63">Quem serviu bem perto de você hoje?</p>
+  </section>
+
+  <div class="bar" id="bar"></div>
+</div>
+
+<script>
+const ICONS = {
+  feliz: '<circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/>',
+  facilitador: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  por_inteiro: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><rect x="5.5" y="9.5" width="11" height="5" rx="0.5" fill="currentColor" stroke="none"/>',
+};
+const LABELS = { feliz: "Feliz", facilitador: "Facilitador", por_inteiro: "Por inteiro" };
+const TRAITS = ["feliz", "facilitador", "por_inteiro"];
+const svg = (k, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+TRAITS.forEach((k, i) => (document.getElementById("r" + i).innerHTML = svg(k, 120)));
+document.getElementById("btns").innerHTML = TRAITS.map((k) =>
+  `<div class="btn" id="b-${k}">${svg(k, 46)}<span>${LABELS[k]}</span>${[0,1,2,3,4,5,6,7].map(() => '<i class="spark"></i>').join("")}</div>`).join("");
+
+// Estrelas fixas (semente determinística).
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const stars = document.getElementById("stars");
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement("i"); s.className = "star";
+  s.style.left = rnd() * 1280 + "px"; s.style.top = rnd() * 720 + "px";
+  s.dataset.ph = rnd() * 6.28; s.dataset.sp = 0.5 + rnd() * 1.5; s.dataset.dr = 4 + rnd() * 14;
+  if (rnd() < 0.3) s.style.background = "#e5672f"; stars.appendChild(s);
+}
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// Janela de visibilidade com entrada e saída suaves.
+const win = (t, a, b, f = 0.45) => clamp((t - a) / f) * clamp((b - t) / f);
+
+const SCENES = [["s-intro", 0, 4], ["s-t0", 4, 7.5], ["s-t1", 7.5, 11], ["s-t2", 11, 14.5], ["s-how", 14.5, 21], ["s-rules", 21, 26], ["s-outro", 26, 29]];
+window.DURATION = 29;
+
+window.render = (t) => {
+  for (const s of stars.children) {
+    s.style.opacity = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * s.dataset.sp + +s.dataset.ph));
+    s.style.transform = `translateY(${-t * s.dataset.dr}px)`;
+  }
+  for (const [id, a, b] of SCENES) {
+    const el = document.getElementById(id); const v = win(t, a, b);
+    el.style.opacity = v; el.style.transform = `translateY(${(1 - ease((t - a) / 0.6)) * 24}px)`;
+  }
+  document.getElementById("logo-small").style.opacity = clamp((t - 4) / 0.5) * clamp((28.5 - t) / 0.5);
+  document.getElementById("bar").style.width = (t / window.DURATION) * 100 + "%";
+
+  // Abertura
+  document.getElementById("logo").style.transform = `scale(${0.8 + 0.2 * back((t - 0.1) / 0.8)})`;
+  [...document.getElementById("stripes").children].forEach((s, i) => (s.style.transform = `scaleX(${ease((t - 0.5 - i * 0.12) / 0.5)})`));
+  const it = document.getElementById("intro-title");
+  it.style.opacity = ease((t - 0.9) / 0.5); it.style.transform = `scale(${0.9 + 0.1 * back((t - 0.9) / 0.6)})`;
+  document.getElementById("intro-sub").style.opacity = ease((t - 1.5) / 0.6);
+
+  // Características: anel entra com mola e respira
+  [4, 7.5, 11].forEach((a, i) => {
+    const r = document.getElementById("r" + i); const k = back((t - a - 0.1) / 0.6);
+    r.style.transform = `scale(${0.4 + 0.6 * k + 0.03 * Math.sin((t - a) * 3)})`;
+    r.style.boxShadow = `0 0 ${40 + 30 * (0.5 + 0.5 * Math.sin((t - a) * 3))}px rgba(232,184,90,.4)`;
+  });
+
+  // Como usar: o dedo toca Feliz e Por inteiro, depois retira Feliz
+  const taps = [["feliz", 16.0, 19.6], ["por_inteiro", 17.4, 99]];
+  const finger = document.getElementById("finger");
+  const pos = { feliz: [403, 395], facilitador: [640, 395], por_inteiro: [877, 395] };
+  let fx = 1100, fy = 640, fo = 0, fs = 1;
+  const path = [[15.4, "feliz"], [16.0, "feliz"], [16.9, "por_inteiro"], [17.4, "por_inteiro"], [19.1, "feliz"], [19.6, "feliz"]];
+  if (t > 15.2 && t < 20.4) {
+    fo = clamp((t - 15.2) / 0.3) * clamp((20.4 - t) / 0.3);
+    let prev = [1100, 640];
+    for (const [tt, k] of path) {
+      const p = pos[k];
+      if (t < tt) { const k2 = ease((t - (tt - 0.5)) / 0.5); fx = prev[0] + (p[0] - prev[0]) * k2; fy = prev[1] + (p[1] - prev[1]) * k2; break; }
+      prev = p; fx = p[0]; fy = p[1];
+    }
+    for (const [, tt] of path.filter((_, i) => i % 2)) if (t >= tt && t < tt + 0.25) fs = 0.8;
+  }
+  finger.style.opacity = fo; finger.style.transform = `translate(${fx - 35}px, ${fy - 35}px) scale(${fs})`;
+  for (const k of TRAITS) {
+    const b = document.getElementById("b-" + k);
+    const tap = taps.find((x) => x[0] === k);
+    const on = tap && t >= tap[1] && t < tap[2];
+    b.classList.toggle("on", Boolean(on));
+    const pop = on ? t - tap[1] : 9;
+    b.style.transform = `scale(${pop < 0.35 ? 1 + 0.12 * Math.sin((pop / 0.35) * Math.PI) : 1})`;
+    [...b.querySelectorAll(".spark")].forEach((sp, i) => {
+      const ang = (i / 8) * Math.PI * 2; const d = ease(pop / 0.6) * 95;
+      sp.style.opacity = pop < 0.6 ? 1 - pop / 0.6 : 0;
+      sp.style.transform = `translate(${Math.cos(ang) * d}px, ${Math.sin(ang) * d}px)`;
+    });
+  }
+
+  // Regras entram uma a uma
+  [...document.getElementById("rules").children].forEach((r, i) => {
+    const k = ease((t - 21.6 - i * 0.9) / 0.5); r.style.opacity = k; r.style.transform = `translateX(${(1 - k) * -40}px)`;
+  });
+  document.getElementById("outro-title").style.transform = `scale(${0.85 + 0.15 * back((t - 26.1) / 0.7)})`;
+};
+window.render(0);
+</script>
+</body>
+</html>

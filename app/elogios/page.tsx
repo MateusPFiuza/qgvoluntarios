@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function ElogiosPage() {
   const session = await requireVolunteerPage();
   const [window, teams, videoUrl] = await Promise.all([getOpenPraiseWindow(), listTeams(), getExplainerVideoUrl()]);
-  const mine = window ? await listMyPraises(window.id, session.sub) : {};
+  const [mine, me] = await Promise.all([window ? listMyPraises(window.id, session.sub) : Promise.resolve({} as Awaited<ReturnType<typeof listMyPraises>>), getVolunteerById(session.sub)]);
   const initial = (
     await Promise.all(
       Object.entries(mine).map(async ([id, traits]) => {
@@ -19,8 +19,8 @@ export default async function ElogiosPage() {
   ).filter((x): x is NonNullable<typeof x> => x !== null);
 
   return (
-    <AppShell title="Elogios" active="mais">
-      <PraiseArea selfId={session.sub} windowOpen={Boolean(window)} windowName={window?.name ?? null} initial={initial} videoUrl={videoUrl} />
+    <AppShell title="Elogios" active="elogios">
+      <PraiseArea selfId={session.sub} myTeamId={me?.team_id ?? null} windowId={window?.id ?? null} windowOpen={Boolean(window)} windowName={window?.name ?? null} initial={initial} videoUrl={videoUrl} />
     </AppShell>
   );
 }

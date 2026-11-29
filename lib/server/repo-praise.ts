@@ -181,11 +181,14 @@ export async function acceptPrivacy(volunteerId: string, at: Date): Promise<void
   getDemoStore().privacyAccepted.add(volunteerId);
 }
 
+/** Vídeo animado padrão (gerado por scripts/explainer), usado até a organização definir outro. */
+export const DEFAULT_EXPLAINER_VIDEO = "/videos/elogios-explicacao.mp4";
+
 export async function getExplainerVideoUrl(): Promise<string | null> {
   const supabase = getSupabaseServerClient();
   if (supabase) {
     const { data } = await supabase.from("app_settings").select("value").eq("key", "explainer_video_url").maybeSingle();
-    return typeof data?.value === "string" ? data.value : null;
+    return typeof data?.value === "string" && data.value ? data.value : DEFAULT_EXPLAINER_VIDEO;
   }
-  return process.env.EXPLAINER_VIDEO_URL || null;
+  return process.env.EXPLAINER_VIDEO_URL || DEFAULT_EXPLAINER_VIDEO;
 }

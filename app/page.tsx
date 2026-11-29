@@ -6,11 +6,13 @@ import { isDemoMode } from "@/lib/server/env";
 import { getAdminSession } from "@/lib/server/session";
 import {
   getAdminAccountByVolunteerId,
+  getOpenPraiseWindow,
   getVolunteerById,
   hasAcceptedPrivacy,
   listCheckins,
   listLocations,
   listMeals,
+  listMyPraises,
   listScheduleItems,
   listTeamMealWindows,
   listTeamSchedule,
@@ -22,6 +24,7 @@ import { formatCountdown, formatHM, isWithin, toDate, weekdayName } from "@/lib/
 import { AppShell } from "@/components/AppShell";
 import { ClockControl } from "@/components/ClockControl";
 import { PrivacyGate } from "@/components/PrivacyGate";
+import { PraiseHomeCard } from "@/components/PraiseHomeCard";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +32,7 @@ export default async function HomePage() {
   const session = await requireVolunteerPage();
   if (!(await hasAcceptedPrivacy(session.sub))) return <PrivacyGate />;
   const now = await getNow();
-  const [volunteer, teams, schedule, teamSlots, meals, windows, myCheckins, locations, adminAccount, adminSession, simulated] = await Promise.all([
+  const [volunteer, teams, schedule, teamSlots, meals, windows, myCheckins, locations, adminAccount, adminSession, simulated, praiseWindow] = await Promise.all([
     getVolunteerById(session.sub),
     listTeams(),
     listScheduleItems(),
@@ -41,7 +44,9 @@ export default async function HomePage() {
     getAdminAccountByVolunteerId(session.sub),
     getAdminSession(),
     isClockSimulated(),
+    getOpenPraiseWindow(),
   ]);
+  const praisedCount = praiseWindow ? Object.keys(await listMyPraises(praiseWindow.id, session.sub)).length : 0;
 
   const teamId = volunteer?.team_id ?? null;
   const team = teams.find((t) => t.id === teamId);
@@ -72,7 +77,7 @@ export default async function HomePage() {
         <div className="flex items-center gap-2">
           {showClock && <ClockControl current={`${weekdayName(now)} ${formatHM(now)}`} simulated={simulated} demo={demo} />}
           {adminAccount && (
-            <Link href="/qg" className="tap-target flex items-center rounded-lg border border-nave-orange px-3 text-sm font-medium text-nave-orange">
+            <Link href="/qg" className="tap-target flex items-center whitespace-nowrap rounded-lg border border-nave-orange px-3 text-sm font-medium text-nave-orange">
               Área do QG
             </Link>
           )}
@@ -84,8 +89,10 @@ export default async function HomePage() {
         {session.isLeader && <span className="ml-2 rounded bg-nave-gold/15 px-2 py-0.5 text-xs text-nave-gold">Líder</span>}
       </p>
 
+      {praiseWindow && card.state !== "agora" && <PraiseHomeCard windowName={praiseWindow.name} praisedCount={praisedCount} />}
+
       {config.mealsEnabled() && (
-        <section className="painel border-2 !border-nave-gold p-5" aria-labelledby="refeicao">
+        <section className="painel border-2 border-nave-gold p-5" aria-labelledby="refeicao">
           <h2 id="refeicao" className="label-mono text-nave-gold">
             {card.state === "agora" ? "Refeição agora" : card.state === "registrada" ? "Refeição registrada" : "Sua próxima refeição"}
           </h2>
@@ -126,6 +133,9 @@ export default async function HomePage() {
           )}
         </section>
       )}
+
+      {praiseWindow && card.state === "agora" && <PraiseHomeCard windowName={praiseWindow.name} praisedCount={praisedCount} destaque={false} />}
+      {!praiseWindow && <PraiseHomeCard windowName={null} praisedCount={0} />}
 
       <section className="painel p-5" aria-labelledby="agora">
         <h2 id="agora" className="label-mono">
@@ -179,7 +189,7 @@ export default async function HomePage() {
       <nav className="grid grid-cols-2 gap-3" aria-label="Atalhos">
         <Shortcut href="/cronograma" label="Cronograma" />
         <Shortcut href="/buscar" label="Buscar voluntário" />
-        <Shortcut href="/elogios" label="Elogios" />
+        <Shortcut href="/refeicoes" label="Refeições" />
         <Shortcut href="/mapa" label="Mapa" />
       </nav>
     </AppShell>
@@ -188,7 +198,7 @@ export default async function HomePage() {
 
 function Shortcut({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} className="tap-target flex items-center justify-center rounded-xl border border-nave-bezel p-4 text-center text-sm text-nave-text hover:border-nave-gold">
+    <Link href={href} className="tap-target anim-toque flex items-center justify-center rounded-xl border border-nave-gold-dim p-4 text-center text-sm text-nave-text hover:border-nave-gold">
       {label}
     </Link>
   );

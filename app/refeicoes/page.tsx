@@ -15,7 +15,7 @@ export default async function RefeicoesPage() {
   const done = new Map(checkins.filter((c) => toDate(c.created_at) <= now).map((c) => [c.meal_id, c]));
 
   return (
-    <AppShell title="Refeições" active="refeicoes">
+    <AppShell title="Refeições" active="mais">
       {!config.mealsEnabled() && <p className="painel p-4">A organização ainda não ativou o registro de refeições pelo app. Use os tickets em papel.</p>}
       <Link href="/minha-identificacao" className="tap-target flex items-center justify-center rounded bg-nave-gold font-mono text-sm font-bold uppercase text-nave-bg">
         Mostrar meu QR para o QG

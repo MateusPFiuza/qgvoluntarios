@@ -244,9 +244,26 @@ elogio enquanto a janela está aberta (SUPOSIÇÃO da seção 8).
 ## 29. Vídeo explicativo (PENDENTE)
 
 `explainer_video_url` em `app_settings` (ou `EXPLAINER_VIDEO_URL` sem
-Supabase). Sem URL, toca uma animação de 20 s marcada "vídeo de exemplo".
+Supabase). Sem URL, usa o vídeo animado padrão
+`public/videos/elogios-explicacao.mp4` (29 s, sem áudio), gerado por
+`node scripts/explainer/render.mjs` a partir de
+`scripts/explainer/elogios.html`. Para mudar texto ou ritmo, editar o HTML e
+rodar o script de novo.
 O botão "Entendi" libera no fim do vídeo, ou 15 s depois de abrir se o
 vídeo não carregar.
+
+SUPOSIÇÃO (ajuste de UX): o vídeo é obrigatório só na primeira visita de
+cada janela (marcado no aparelho em `localStorage`) e não aparece com a
+janela fechada. Nas outras visitas, "Como funciona?" reabre o vídeo com
+"Fechar" livre. Antes ele prendia 12 a 15 s a cada abertura.
+
+## 29b. Elogios em destaque
+
+Elogios é um dos principais motivos de acesso: ganhou aba própria na barra
+inferior (no lugar de Refeições, que foi para "Mais" e segue coberta pelo
+card de refeição do início e pela aba Meu QR), ponto verde na aba enquanto
+há janela aberta, e card de destaque no início. A lista mostra primeiro a
+equipe do voluntário.
 
 ## 30. Pins (PENDENTE: correspondência e estoque)
 

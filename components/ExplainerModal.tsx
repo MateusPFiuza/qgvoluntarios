@@ -8,14 +8,17 @@ const FAIL_UNLOCK_MS = 15_000;
 const MOCK_DURATION_MS = 12_000;
 
 /**
- * Vídeo explicativo, mostrado toda vez que a área de elogios abre (seção 8).
- * "Entendi" só libera quando o vídeo termina; se falhar ao carregar, após 15 s.
+ * Vídeo explicativo da área de elogios (seção 8). Obrigatório na primeira
+ * visita de cada janela: "Entendi" só libera quando o vídeo termina, ou 15 s
+ * depois se falhar ao carregar. Reaberto por "Como funciona?", fecha a qualquer hora.
  * Sem URL configurada, toca uma animação provisória marcada como exemplo.
  */
-export function ExplainerModal({ videoUrl, onClose }: { videoUrl: string | null; onClose: () => void }) {
-  const [done, setDone] = useState(false);
+export function ExplainerModal({ videoUrl, onClose, skippable = false }: { videoUrl: string | null; onClose: () => void; skippable?: boolean }) {
+  const [done, setDone] = useState(skippable);
   const [elapsed, setElapsed] = useState(0);
   const loadedRef = useRef(false);
+  // Segundos que faltam do vídeo real, quando ele já carregou.
+  const [videoLeft, setVideoLeft] = useState<number | null>(null);
 
   useEffect(() => {
     const started = Date.now();
@@ -32,7 +35,7 @@ export function ExplainerModal({ videoUrl, onClose }: { videoUrl: string | null;
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="explainer-title" className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4">
-      <div className="painel flex w-full max-w-md flex-col gap-4 p-5">
+      <div className="painel anim-entrada flex w-full max-w-md flex-col gap-4 p-5">
         <h2 id="explainer-title" className="font-display text-xl font-semibold text-nave-text">Como funcionam os elogios</h2>
         {videoUrl ? (
           <video
@@ -42,6 +45,10 @@ export function ExplainerModal({ videoUrl, onClose }: { videoUrl: string | null;
             muted
             playsInline
             onLoadedData={() => (loadedRef.current = true)}
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (v.duration) setVideoLeft(Math.max(0, Math.ceil(v.duration - v.currentTime)));
+            }}
             onEnded={() => setDone(true)}
             className="aspect-video w-full rounded bg-black"
           />
@@ -75,7 +82,7 @@ export function ExplainerModal({ videoUrl, onClose }: { videoUrl: string | null;
           disabled={!done}
           className="min-h-[52px] rounded-lg bg-nave-gold text-base font-semibold text-nave-bg disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {done ? "Entendi" : `Assista até o fim (${Math.max(0, Math.ceil(((videoUrl ? FAIL_UNLOCK_MS : MOCK_DURATION_MS) - elapsed) / 1000))} s)`}
+          {done ? (skippable ? "Fechar" : "Entendi") : `Assista até o fim (${videoLeft ?? Math.max(0, Math.ceil(((videoUrl ? FAIL_UNLOCK_MS : MOCK_DURATION_MS) - elapsed) / 1000))} s)`}
         </button>
       </div>
     </div>

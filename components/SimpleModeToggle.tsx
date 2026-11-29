@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { readSimpleMode, writeSimpleMode } from "@/components/ship-fx/simple-mode";
 
-/** Liga e desliga o Modo simples (sem animação de fundo). Fica salvo no aparelho. */
+/** Liga e desliga o Modo simples (sem animações). Fica salvo no aparelho. */
 export function SimpleModeToggle() {
   const [on, setOn] = useState(false);
   useEffect(() => setOn(readSimpleMode()), []);
@@ -11,7 +11,7 @@ export function SimpleModeToggle() {
     <label className="tap-target flex items-center justify-between gap-3 rounded-lg px-1 text-sm text-nave-text-secondary">
       <span>
         Modo simples
-        <span className="block text-xs">Desliga a animação de estrelas do fundo.</span>
+        <span className="block text-xs">Desliga as estrelas do fundo e as animações das telas.</span>
       </span>
       <input
         type="checkbox"
