@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VolunteerPicker, type PickedVolunteer } from "@/components/VolunteerPicker";
 import { normalizeForSearch } from "@/lib/rules/name-search";
 import { SignatureField, type SignatureFieldHandle } from "./SignatureField";
+import { ApiError, buzz, DoneOverlay, ErrorBox, postJson, type Done } from "./console-kit";
 
 type RadioRow = {
   id: string;
@@ -28,36 +29,10 @@ type VolunteerDocs = {
 
 type Tab = "retirar" | "devolver" | "painel";
 const BATTERY_LABEL = { carregado: "cheia", parcial: "pela metade", descarregado: "vazia" } as const;
-type Done = { title: string; detail: string; warn?: boolean };
 
 const hm = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const firstName = (name: string) => name.split(" ")[0];
-
-class ApiError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
-  }
-}
-
-async function postJson(url: string, body: unknown) {
-  let res: Response;
-  try {
-    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  } catch {
-    throw new ApiError("Sem internet. Nada foi gravado. Tente de novo.", 0);
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error ?? "Não foi possível concluir. Nada foi gravado.", res.status);
-  return data;
-}
-
-/** Vibração curta para sucesso e dupla para erro: o operador olha para o voluntário, não para a tela. */
-function buzz(ok: boolean) {
-  try {
-    navigator.vibrate?.(ok ? 60 : [80, 60, 80]);
-  } catch {}
-}
 
 /**
  * Balcão de rádios do QG. Feito para fila: cada fluxo cabe numa tela,
@@ -238,20 +213,6 @@ function Step({ n, title, done, children }: { n: number; title: string; done?: b
       </h3>
       {children}
     </section>
-  );
-}
-
-function ErrorBox({ error }: { error: ApiError | null }) {
-  if (!error) return null;
-  return (
-    <p role="alert" className="anim-entrada rounded-lg border-2 border-nave-danger p-3 text-base text-nave-danger">
-      {error.message}{" "}
-      {error.status === 401 && (
-        <Link href="/qg/entrar" className="font-semibold underline">
-          Entrar de novo
-        </Link>
-      )}
-    </p>
   );
 }
 
@@ -615,39 +576,6 @@ function ConfirmButton({
         {busy ? "Registrando…" : children}
       </button>
     </div>
-  );
-}
-
-const DONE_MS = 2600;
-
-/** Tela cheia de confirmação. Fecha sozinha para o próximo da fila; tocar fecha na hora. */
-function DoneOverlay({ done, onClose }: { done: Done; onClose: () => void }) {
-  // Ref: a lista recarrega a cada 10 s e recriaria onClose, reiniciando o tempo.
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-  useEffect(() => {
-    const t = setTimeout(() => closeRef.current(), DONE_MS);
-    return () => clearTimeout(t);
-  }, [done]);
-  return (
-    <button
-      type="button"
-      onClick={onClose}
-      aria-live="assertive"
-      className={`anim-surgir fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 p-6 text-center ${done.warn ? "bg-[#5a3d0a]" : "bg-[#0f5a2c]"}`}
-    >
-      <span className="anim-pop flex h-24 w-24 items-center justify-center rounded-full bg-white/15">
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-          {done.warn ? <path d="M12 8v5M12 16.5h.01" /> : <path d="M5 12.5l4.5 4.5L19 7.5" />}
-        </svg>
-      </span>
-      <span className="font-display text-3xl text-white">{done.title}</span>
-      <span className="max-w-sm text-lg text-white/90">{done.detail}</span>
-      <span className="mt-4 rounded-xl border-2 border-white/70 px-6 py-3 text-lg font-semibold text-white">Próximo</span>
-      <span className="absolute inset-x-0 bottom-0 h-1.5 bg-white/20" aria-hidden="true">
-        <span className="block h-full origin-left bg-white/80" style={{ animation: `encolher ${DONE_MS}ms linear forwards` }} />
-      </span>
-    </button>
   );
 }
 

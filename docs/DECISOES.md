@@ -383,3 +383,18 @@ vibração; botão desativado enquanto grava (sem registro duplo); botão
 Bateria aparece como Cheia, Metade e Vazia (os valores gravados seguem
 carregado, parcial e descarregado). A assinatura não se apaga mais quando
 a barra do navegador some ao rolar.
+
+## 29f. Área do ADM de elogios e pins
+
+Revisada pelos agentes ux-reviewer e ui-reviewer. O ADM olha quem foi mais
+elogiado em cada característica e decide quem ganha: "Dar pin" fica na
+própria linha do ranking (abas por característica, posição com empate,
+estado do pin em cada linha). Dar o pin reserva; a entrega é outro passo,
+quando a pessoa passa no QG, com a opção "Já entreguei em mãos" para
+quando é na hora. A rota recusa dar pin além do estoque (estoque menos
+concedidos, entregues ou não). Janela de elogios com um botão só (abrir com
+nome sugerido, ou fechar com confirmação). Mesmo padrão do balcão de
+rádios (peças em `components/qg/console-kit.tsx`): trava contra toque
+duplo, tela cheia de confirmação, nada se perde se a gravação falhar.
+Os dados são atualizados a cada 15 s pela rota `/api/qg/praise/admin`,
+sem recarregar a página (recarregar recriava a tela e perdia a aba).

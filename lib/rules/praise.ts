@@ -69,3 +69,23 @@ export function ranking(totals: PraiseTotal[], filter: { windowId?: string | nul
   const key = (r: RankingRow) => (filter.trait ? r.byTrait[filter.trait] : r.total);
   return [...rows.values()].filter((r) => key(r) > 0).sort((a, b) => key(b) - key(a));
 }
+
+/** Pins que ainda podem ser prometidos: estoque menos os já concedidos (entregues ou não). */
+export function pinsLeftToAward(stock: number, awards: { trait: Trait }[], trait: Trait): number {
+  return Math.max(0, stock - awards.filter((a) => a.trait === trait).length);
+}
+
+/** Posição com empate (ranking de competição): 7, 7, 5 vira 1, 1, 3. */
+export function competitionRanks(values: number[]): number[] {
+  return values.map((v, i) => (i > 0 && v === values[i - 1] ? -1 : i + 1)).reduce<number[]>((acc, r, i) => {
+    acc.push(r === -1 ? acc[i - 1] : r);
+    return acc;
+  }, []);
+}
+
+/** Nome sugerido para uma janela nova: dia e período, ex.: "Sábado tarde". */
+export function suggestWindowName(weekday: string, hm: string): string {
+  const hour = Number(hm.slice(0, 2));
+  const period = hour < 12 ? "manhã" : hour < 18 ? "tarde" : "noite";
+  return `${weekday.replace(/-feira$/i, "")} ${period}`;
+}

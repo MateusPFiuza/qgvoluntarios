@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateTotals, myPraiseMap, ranking, reciprocalPairs, validatePraise, type PraiseRow } from "./praise";
+import { aggregateTotals, competitionRanks, myPraiseMap, pinsLeftToAward, ranking, reciprocalPairs, suggestWindowName, validatePraise, type PraiseRow } from "./praise";
 
 const open = { id: "w1", is_open: true };
 const closed = { id: "w0", is_open: false };
@@ -46,5 +46,22 @@ describe("ranking", () => {
     const totals = aggregateTotals(rows);
     expect(ranking(totals, { trait: "feliz" }).map((r) => r.receiverId)).toEqual(["b"]);
     expect(ranking(totals, { receiverIds: new Set(["a", "c"]) }).map((r) => r.receiverId).sort()).toEqual(["a", "c"]);
+  });
+});
+
+describe("pins e ranking do ADM", () => {
+  it("estoque para conceder desconta concedidos, entregues ou não", () => {
+    const awards = [{ trait: "feliz" as const }, { trait: "feliz" as const }, { trait: "facilitador" as const }];
+    expect(pinsLeftToAward(30, awards, "feliz")).toBe(28);
+    expect(pinsLeftToAward(1, awards, "feliz")).toBe(0);
+  });
+  it("empates recebem a mesma posição", () => {
+    expect(competitionRanks([7, 7, 5, 4, 4, 4, 1])).toEqual([1, 1, 3, 4, 4, 4, 7]);
+    expect(competitionRanks([])).toEqual([]);
+  });
+  it("sugere nome da janela por dia e período", () => {
+    expect(suggestWindowName("Sábado", "14:30")).toBe("Sábado tarde");
+    expect(suggestWindowName("Sexta-feira", "09:00")).toBe("Sexta manhã");
+    expect(suggestWindowName("Domingo", "19:10")).toBe("Domingo noite");
   });
 });

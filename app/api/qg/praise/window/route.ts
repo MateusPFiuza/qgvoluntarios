@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const guard = await requireAdminApi(request, "adm");
   if (guard.error) return guard.error;
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Informe um nome para a janela." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Informe um nome com pelo menos 2 letras." }, { status: 400 });
   const at = await getRecordTime();
 
   if (parsed.data.action === "open") {
